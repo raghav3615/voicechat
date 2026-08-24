@@ -20,6 +20,7 @@ const LANGUAGES = [
 export function CommandBar() {
   const {
     isListening,
+    isProcessing,
     startListening,
     stopListening,
     transcript,
@@ -56,9 +57,9 @@ export function CommandBar() {
 
   return (
     <div className="fixed bottom-0 inset-x-0 z-50">
-      {/* Transcript bubble */}
+      {/* Transcript / Processing bubble */}
       <AnimatePresence>
-        {isListening && (
+        {(isListening || isProcessing) && (
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
@@ -67,13 +68,24 @@ export function CommandBar() {
           >
             <div className="bg-white/[0.08] backdrop-blur-2xl border border-white/[0.1] rounded-2xl px-5 py-2.5 max-w-[90%]">
               <div className="flex items-center gap-2">
-                <span className="relative flex h-2.5 w-2.5">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-red-500"></span>
-                </span>
-                <span className="text-sm text-white/70 font-medium">
-                  {transcript || 'Listening...'}
-                </span>
+                {isProcessing ? (
+                  <>
+                    <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
+                    <span className="text-sm text-white/70 font-medium">
+                      Processing...
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <span className="relative flex h-2.5 w-2.5">
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+                      <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-red-500"></span>
+                    </span>
+                    <span className="text-sm text-white/70 font-medium">
+                      {transcript || 'Listening...'}
+                    </span>
+                  </>
+                )}
               </div>
             </div>
           </motion.div>

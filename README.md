@@ -4,19 +4,19 @@ A voice-powered shopping list manager with smart suggestions, natural language p
 
 ## Features
 
-### 🎙️ Voice Input
+### Voice Input
 - **Voice Command Recognition** — Tap the mic and speak naturally: "Add 2 bottles of milk", "Remove eggs", "Find cheese under 5 dollars"
 - **Natural Language Processing** — Custom NLP engine understands varied phrasing: "I need bananas", "Buy some apples", "Grab eggs"
 - **Multilingual Support** — Switch between 9 languages (English, Spanish, French, German, Hindi, Japanese, Chinese, Portuguese, Arabic)
 - **Text Fallback** — Type commands directly if voice isn't available
 
-### 💡 Smart Suggestions
+### Smart Suggestions
 - **Substitutes** — Adding milk? We suggest almond or oat milk alternatives
 - **Complementary Items** — Added pasta? Marinara sauce is recommended
 - **Seasonal Picks** — Products that are in season appear automatically
 - **Popular Picks** — Common grocery items suggested on first load
 
-### 📋 Shopping List Management
+### Shopping List Management
 - **Add/Remove** via voice or text commands
 - **Auto-Categorization** — Items grouped by Dairy, Produce, Bakery, etc.
 - **Quantity Controls** — Set quantities by voice ("Add 3 bananas") or tap +/- buttons
@@ -24,12 +24,12 @@ A voice-powered shopping list manager with smart suggestions, natural language p
 - **Custom Items** — Say anything not in the database and it gets added as a custom item
 - **Estimated Total** — Running price estimate shown at the top
 
-### 🔍 Voice-Activated Search
+### Voice-Activated Search
 - **Product Search** — "Find organic apples", "Search for cheese"
 - **Price Filtering** — "Find toothpaste under 5 dollars"
 - **Full-screen Results** — Beautiful grid layout with one-tap add
 
-### 🎨 UI/UX
+### UI/UX
 - **Dark Glassmorphic Design** — Modern aesthetic inspired by 21st.dev / Linear
 - **Mobile-First** — Optimized for touch and mobile viewports
 - **Smooth Animations** — Framer Motion transitions throughout
@@ -57,15 +57,7 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000) in **Google Chrome** (best Web Speech API support).
 
-## Deployment
-
-Zero-config deployment on [Vercel](https://vercel.com):
-
-1. Push to GitHub
-2. Import repo in Vercel
-3. Deploy — done!
-
-## Design Decisions (200 words)
+## Design Decisions
 
 I built a custom rule-based NLP engine rather than integrating an external LLM API. This keeps the app fully client-side with zero latency, no API keys, and no usage costs. The parser handles intent detection (add/remove/search/clear), quantity extraction (numeric and word-based), item name cleaning, and price filtering — all through regex patterns and tokenization.
 
