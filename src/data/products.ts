@@ -478,3 +478,36 @@ export function getSeasonalProducts(): Product[] {
     (p) => p.season && p.season.includes(currentSeason)
   );
 }
+
+export const TEMPLATES: Record<string, { name: string; emoji: string; items: string[] }> = {
+  bbq: {
+    name: 'BBQ Party',
+    emoji: '🍔',
+    items: ['burgers', 'hot dogs', 'buns', 'cheese slices', 'chips', 'soda', 'watermelon', 'corn on the cob'],
+  },
+  breakfast: {
+    name: 'Weekly Breakfast',
+    emoji: '🍳',
+    items: ['eggs', 'bacon', 'bread', 'butter', 'orange juice', 'coffee', 'bananas', 'yogurt'],
+  },
+  healthy: {
+    name: 'Healthy Meal Prep',
+    emoji: '🥗',
+    items: ['chicken breast', 'brown rice', 'broccoli', 'avocado', 'eggs', 'greek yogurt', 'spinach', 'salmon'],
+  },
+  pantry: {
+    name: 'Pantry Restock',
+    emoji: '🍚',
+    items: ['rice', 'pasta', 'marinara sauce', 'olive oil', 'canned beans', 'tuna', 'flour', 'sugar'],
+  },
+  snacks: {
+    name: 'Movie Night Snacks',
+    emoji: '🍿',
+    items: ['popcorn', 'chips', 'soda', 'chocolate', 'ice cream', 'cookies', 'nuts'],
+  },
+  baking: {
+    name: 'Baking Essentials',
+    emoji: '🍰',
+    items: ['flour', 'sugar', 'butter', 'eggs', 'baking powder', 'vanilla extract', 'chocolate chips', 'cocoa powder'],
+  },
+};

@@ -1,4 +1,4 @@
-export type Intent = 'ADD' | 'REMOVE' | 'SEARCH' | 'CLEAR' | 'UNKNOWN';
+export type Intent = 'ADD' | 'REMOVE' | 'SEARCH' | 'CLEAR' | 'UNDO' | 'REDO' | 'TOGGLE' | 'UNKNOWN';
 
 export interface ParsedCommand {
   intent: Intent;
@@ -36,8 +36,23 @@ const CLEAR_PATTERNS = [
   /\b(remove|delete) (everything|all)\b/,
 ];
 
+const UNDO_PATTERNS = [
+  /\b(undo|revert|take back)\b/,
+];
+
+const REDO_PATTERNS = [
+  /\b(redo|repeat|do again)\b/,
+];
+
+const TOGGLE_PATTERNS = [
+  /\b(check|uncheck|mark|done|complete|finish)\b/,
+];
+
 function detectIntent(text: string): Intent {
   if (CLEAR_PATTERNS.some((p) => p.test(text))) return 'CLEAR';
+  if (UNDO_PATTERNS.some((p) => p.test(text))) return 'UNDO';
+  if (REDO_PATTERNS.some((p) => p.test(text))) return 'REDO';
+  if (TOGGLE_PATTERNS.some((p) => p.test(text))) return 'TOGGLE';
   if (REMOVE_PATTERNS.some((p) => p.test(text))) return 'REMOVE';
   if (SEARCH_PATTERNS.some((p) => p.test(text))) return 'SEARCH';
   if (ADD_PATTERNS.some((p) => p.test(text))) return 'ADD';
@@ -104,7 +119,7 @@ export function parseCommand(transcript: string): ParsedCommand {
   let remaining = normalized
     // Remove intent verbs at start
     .replace(
-      /^(add|buy|get|grab|need|want|pick up|put|throw in|toss in|remove|delete|drop|take off|take out|scratch|cross off|cancel|find|search|look for|show me|browse|i need|i want|i want to buy|i need to get|let'?s get|can you add)\s*/,
+      /^(add|buy|get|grab|need|want|pick up|put|throw in|toss in|remove|delete|drop|take off|take out|scratch|cross off|cancel|find|search|look for|show me|browse|i need|i want|i want to buy|i need to get|let'?s get|can you add|undo|revert|take back|redo|repeat|do again|check|uncheck|mark|done|complete|finish)\s*/,
       ''
     )
     // Remove trailing list references

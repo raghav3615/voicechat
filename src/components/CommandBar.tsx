@@ -1,20 +1,30 @@
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
-import { Mic, Send, Keyboard, Globe, ChevronDown } from 'lucide-react';
+import {
+  Mic,
+  Send,
+  Globe,
+  ChevronDown,
+  Settings,
+  BarChart3,
+  Layout,
+  Undo2,
+  Redo2,
+} from 'lucide-react';
 import { useShopping } from '@/context/ShoppingContext';
 import { motion, AnimatePresence } from 'framer-motion';
 
 const LANGUAGES = [
   { code: 'en-US', label: 'English', flag: '🇺🇸' },
-  { code: 'es-ES', label: 'Español', flag: '🇪🇸' },
-  { code: 'fr-FR', label: 'Français', flag: '🇫🇷' },
+  { code: 'es-ES', label: 'Espanol', flag: '🇪🇸' },
+  { code: 'fr-FR', label: 'Francais', flag: '🇫🇷' },
   { code: 'de-DE', label: 'Deutsch', flag: '🇩🇪' },
-  { code: 'hi-IN', label: 'हिन्दी', flag: '🇮🇳' },
-  { code: 'ja-JP', label: '日本語', flag: '🇯🇵' },
-  { code: 'zh-CN', label: '中文', flag: '🇨🇳' },
-  { code: 'pt-BR', label: 'Português', flag: '🇧🇷' },
-  { code: 'ar-SA', label: 'العربية', flag: '🇸🇦' },
+  { code: 'hi-IN', label: 'Hindi', flag: '🇮🇳' },
+  { code: 'ja-JP', label: 'Japanese', flag: '🇯🇵' },
+  { code: 'zh-CN', label: 'Chinese', flag: '🇨🇳' },
+  { code: 'pt-BR', label: 'Portuguese', flag: '🇧🇷' },
+  { code: 'ar-SA', label: 'Arabic', flag: '🇸🇦' },
 ];
 
 export function CommandBar() {
@@ -28,6 +38,12 @@ export function CommandBar() {
     speechSupported,
     selectedLanguage,
     setLanguage,
+    activeView,
+    setActiveView,
+    undo,
+    redo,
+    undoStack,
+    redoStack,
   } = useShopping();
 
   const [text, setText] = useState('');
@@ -46,6 +62,42 @@ export function CommandBar() {
     return () => document.removeEventListener('mousedown', handleClick);
   }, []);
 
+  // Keyboard shortcuts
+  useEffect(() => {
+    function handleKeyDown(e: KeyboardEvent) {
+      // Ctrl+Z = Undo
+      if ((e.ctrlKey || e.metaKey) && e.key === 'z' && !e.shiftKey) {
+        e.preventDefault();
+        undo();
+      }
+      // Ctrl+Y or Ctrl+Shift+Z = Redo
+      if (
+        ((e.ctrlKey || e.metaKey) && e.key === 'y') ||
+        ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key === 'z')
+      ) {
+        e.preventDefault();
+        redo();
+      }
+      // / = Focus input
+      if (e.key === '/' && !e.ctrlKey && !e.metaKey) {
+        const activeTag = document.activeElement?.tagName;
+        if (activeTag !== 'INPUT' && activeTag !== 'TEXTAREA') {
+          e.preventDefault();
+          inputRef.current?.focus();
+        }
+      }
+      // Escape = Close panels
+      if (e.key === 'Escape') {
+        if (activeView !== 'list') {
+          setActiveView('list');
+        }
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [undo, redo, activeView, setActiveView]);
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!text.trim()) return;
@@ -53,7 +105,8 @@ export function CommandBar() {
     setText('');
   };
 
-  const currentLang = LANGUAGES.find((l) => l.code === selectedLanguage) || LANGUAGES[0];
+  const currentLang =
+    LANGUAGES.find((l) => l.code === selectedLanguage) || LANGUAGES[0];
 
   return (
     <div className="fixed bottom-0 inset-x-0 z-50">
@@ -95,6 +148,51 @@ export function CommandBar() {
       {/* Main bar */}
       <div className="bg-[#0a0a0f]/80 backdrop-blur-2xl border-t border-white/[0.06] px-4 py-3 safe-bottom">
         <div className="max-w-lg mx-auto">
+          {/* Quick action buttons */}
+          <div className="flex items-center gap-1 mb-2 px-1">
+            <NavButton
+              icon={BarChart3}
+              active={activeView === 'analytics'}
+              onClick={() =>
+                setActiveView(activeView === 'analytics' ? 'list' : 'analytics')
+              }
+              tooltip="Analytics"
+            />
+            <NavButton
+              icon={Layout}
+              active={activeView === 'templates'}
+              onClick={() =>
+                setActiveView(activeView === 'templates' ? 'list' : 'templates')
+              }
+              tooltip="Templates"
+            />
+            <NavButton
+              icon={Settings}
+              active={activeView === 'settings'}
+              onClick={() =>
+                setActiveView(activeView === 'settings' ? 'list' : 'settings')
+              }
+              tooltip="Settings"
+            />
+            <div className="flex-1" />
+            <button
+              onClick={undo}
+              disabled={undoStack.length === 0}
+              className="p-2 rounded-lg text-white/30 hover:text-white/60 disabled:opacity-20 disabled:cursor-not-allowed transition-colors"
+              title="Undo (Ctrl+Z)"
+            >
+              <Undo2 className="w-4 h-4" />
+            </button>
+            <button
+              onClick={redo}
+              disabled={redoStack.length === 0}
+              className="p-2 rounded-lg text-white/30 hover:text-white/60 disabled:opacity-20 disabled:cursor-not-allowed transition-colors"
+              title="Redo (Ctrl+Y)"
+            >
+              <Redo2 className="w-4 h-4" />
+            </button>
+          </div>
+
           <form onSubmit={handleSubmit} className="flex items-center gap-2">
             {/* Language picker */}
             <div className="relative" ref={langRef}>
@@ -145,7 +243,11 @@ export function CommandBar() {
                 type="text"
                 value={text}
                 onChange={(e) => setText(e.target.value)}
-                placeholder={isListening ? 'Listening...' : 'Type: Add milk, Find cheese under $5...'}
+                placeholder={
+                  isListening
+                    ? 'Listening...'
+                    : 'Type: Add milk, Find cheese under $5...'
+                }
                 className="w-full bg-white/[0.04] border border-white/[0.06] rounded-2xl pl-4 pr-10 py-2.5 text-sm text-white placeholder-white/25 outline-none focus:border-white/[0.15] focus:bg-white/[0.06] transition-all"
               />
               {text.trim() && (
@@ -191,5 +293,31 @@ export function CommandBar() {
         </div>
       </div>
     </div>
+  );
+}
+
+function NavButton({
+  icon: Icon,
+  active,
+  onClick,
+  tooltip,
+}: {
+  icon: React.ElementType;
+  active: boolean;
+  onClick: () => void;
+  tooltip: string;
+}) {
+  return (
+    <button
+      onClick={onClick}
+      title={tooltip}
+      className={`p-2 rounded-lg transition-colors ${
+        active
+          ? 'bg-white/[0.1] text-white/80'
+          : 'text-white/30 hover:text-white/60 hover:bg-white/[0.04]'
+      }`}
+    >
+      <Icon className="w-4 h-4" />
+    </button>
   );
 }
